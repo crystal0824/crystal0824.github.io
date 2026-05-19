@@ -1,0 +1,5 @@
+﻿notes/
+pubs/*.png
+images/profile.jpg
+# CV 只保留在本地，不进仓库、不上网站
+CV*.pdf
