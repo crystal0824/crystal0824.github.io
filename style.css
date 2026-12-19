@@ -175,7 +175,7 @@ h1, h2, h3, h4 {
   .whale-tail, .whale-fin { animation: none; }
   .whale.singing .whale-song path { animation: none; }
 }
-@media print { .hero-ocean { display: none; } }
+@media print { .hero-ocean, .contact-ocean, .dipole-field, .field-hint { display: none; } }
 
 .hero-bg {
   position: absolute;
@@ -475,15 +475,36 @@ h1, h2, h3, h4 {
   border-color: var(--accent-soft);
 }
 
-.research-icon {
-  width: 48px; height: 48px;
+/* Background: polarization arrows that follow the cursor's field (drawn by script.js) */
+#research { position: relative; isolation: isolate; overflow: hidden; }
+#research .section-inner { position: relative; z-index: 1; }
+.dipole-field {
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+.field-hint {
+  margin: -20px 0 30px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.76em;
+  color: var(--ink-mute);
+}
+.field-hint i { color: var(--accent); font-size: 1.25em; vertical-align: -3px; margin-right: 4px; }
+.hint-touch { display: none; }
+@media (hover: none) {
+  .hint-hover { display: none; }
+  .hint-touch { display: inline; }
+}
+
+/* Small animated figure at the top of each research card (drawn by script.js) */
+.research-viz {
+  display: block;
+  width: 100%;
+  height: 72px;
   border-radius: 12px;
   background: var(--accent-bg);
-  color: var(--accent);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.6em;
   margin-bottom: 18px;
 }
 
@@ -860,10 +881,29 @@ h1, h2, h3, h4 {
    CONTACT
    ========================================================================== */
 .section-contact {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   background: linear-gradient(135deg, var(--night) 0%, #2a3654 100%);
   color: #f5ede2;
   padding: 80px 28px;
 }
+.contact-inner { position: relative; z-index: 1; }
+
+/* A second whale in the night-blue sea (copied from the hero by script.js) */
+.contact-ocean {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.contact-ocean .whale-wrap { color: rgba(245, 237, 226, 0.8); }
+.contact-ocean .whale-wrap.is-ready { opacity: 0.45; }
+.contact-ocean .whale-part,
+.contact-ocean .whale-tail,
+.contact-ocean .whale-fin { fill: url(#whale-fill-deep); }
+.contact-ocean .whale-song path { stroke: var(--accent-soft); }
 
 .contact-head {
   text-align: center;
