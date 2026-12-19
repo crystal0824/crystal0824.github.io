@@ -115,9 +115,67 @@ h1, h2, h3, h4 {
    ========================================================================== */
 .hero {
   position: relative;
+  isolation: isolate;   /* keeps the background layers (gradient, whale) inside the hero */
   padding: 130px 28px 80px;
   overflow: hidden;
 }
+
+/* --- Whale drifting in the hero background --- */
+.hero-ocean {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.whale-wrap {
+  position: absolute;
+  left: 0; top: 0;
+  width: 260px;
+  color: var(--night);
+  opacity: 0;
+  transition: opacity 1.6s ease;
+  will-change: transform;
+}
+.whale-wrap.is-ready { opacity: 0.5; }
+.whale { display: block; width: 100%; height: auto; overflow: visible; }
+.whale-part, .whale-tail, .whale-fin {
+  fill: url(#whale-fill);
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.whale-line { fill: none; stroke: currentColor; stroke-width: 1.1; stroke-linecap: round; opacity: 0.7; }
+.whale-eye { fill: currentColor; }
+.whale-tail { transform-origin: 266px 66px; animation: whale-tail 2.6s ease-in-out infinite; }
+.whale-fin  { transform-origin: 92px 86px;  animation: whale-fin 2.6s ease-in-out infinite; }
+@keyframes whale-tail { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+@keyframes whale-fin  { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg); } }
+
+/* Song: acoustic wave fronts leaving the head */
+.whale-song path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: right center;
+}
+.whale.singing .whale-song path { animation: whale-song 2.4s ease-out both; }
+.whale.singing .whale-song path:nth-child(2) { animation-delay: 0.4s; }
+.whale.singing .whale-song path:nth-child(3) { animation-delay: 0.8s; }
+@keyframes whale-song {
+  0%   { opacity: 0;   transform: translateX(0) scale(0.5); }
+  15%  { opacity: 0.9; }
+  100% { opacity: 0;   transform: translateX(-34px) scale(2.3); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .whale-tail, .whale-fin { animation: none; }
+  .whale.singing .whale-song path { animation: none; }
+}
+@media print { .hero-ocean { display: none; } }
 
 .hero-bg {
   position: absolute;
@@ -130,6 +188,8 @@ h1, h2, h3, h4 {
 }
 
 .hero-inner {
+  position: relative;
+  z-index: 1;           /* text and portrait stay above the whale */
   max-width: var(--max);
   margin: 0 auto;
   display: grid;

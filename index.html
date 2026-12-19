@@ -66,6 +66,32 @@
      ============================================================ -->
 <section class="hero">
   <div class="hero-bg"></div>
+
+  <!-- A whale drifting through the hero background; it "sings" now and then (acoustic waves ↔ piezoelectric transducers ↔ phonons) -->
+  <div class="hero-ocean" aria-hidden="true">
+    <div class="whale-wrap">
+      <svg class="whale" viewBox="0 0 300 130" focusable="false">
+        <defs>
+          <linearGradient id="whale-fill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#b9bdc8"/>
+            <stop offset="1" stop-color="#f1f2f4"/>
+          </linearGradient>
+        </defs>
+        <g class="whale-song">
+          <path d="M0,59 A13,13 0 0 0 0,85"/>
+          <path d="M0,59 A13,13 0 0 0 0,85"/>
+          <path d="M0,59 A13,13 0 0 0 0,85"/>
+        </g>
+        <path class="whale-tail" d="M262,64 C268,63 272,62 274,62 C280,54 288,45 300,40 C297,51 292,60 286,66 C292,72 297,81 300,92 C288,87 280,78 274,70 C270,70 266,69 262,68 Z"/>
+        <path class="whale-part" d="M196,50 C201,45 205,41 210,40 C209,44 210,48 214,53 Z"/>
+        <path class="whale-fin" d="M86,84 C96,92 112,104 128,112 C136,116 140,112 134,106 C120,96 106,88 100,82 Z"/>
+        <path class="whale-part" d="M6,72 C6,54 28,40 64,38 C108,35 160,34 204,46 C230,53 252,61 272,64.5 C273.5,65 273.5,67 272,67.5 C250,71 222,82 190,90 C150,99 96,100 58,94 C26,89 8,84 6,72 Z"/>
+        <path class="whale-line" d="M10,77 C28,82 50,82 70,75 M16,82 C34,88 56,90 80,89 M26,87 C42,92 62,94 84,93"/>
+        <circle class="whale-eye" cx="52" cy="66" r="2.4"/>
+      </svg>
+    </div>
+  </div>
+
   <div class="hero-inner">
     <div class="hero-text">
       <p class="hero-eyebrow">Research Fellow · Ferroelectrics</p>
@@ -631,6 +657,92 @@
     if (window.scrollY > 50) nav.classList.add('scrolled');
     else nav.classList.remove('scrolled');
   });
+
+  // Whale: swims slowly across the hero, turns around off-screen, sings now and then
+  (() => {
+    const ocean = document.querySelector('.hero-ocean');
+    const wrap = ocean && ocean.querySelector('.whale-wrap');
+    const whale = wrap && wrap.querySelector('.whale');
+    if (!whale) return;
+
+    const rand = (a, b) => a + Math.random() * (b - a);
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let W = 0, H = 0, w = 0, h = 0;
+    const measure = () => {
+      W = ocean.clientWidth; H = ocean.clientHeight;
+      wrap.style.width = Math.round(Math.min(260, Math.max(150, W * 0.2))) + 'px';
+      w = wrap.offsetWidth; h = wrap.offsetHeight;
+    };
+    measure();
+
+    // Start already in view, heading left, so visitors see it right away
+    const s = { dir: -1, x: W * 0.62, baseY: H * 0.62 - h / 2, t: 0, speed: 0, waitUntil: 0, nextSong: 0 };
+    const setSpeed = () => { s.speed = Math.max(16, (W + w) / rand(50, 65)); };   // ~1 minute per crossing
+    setSpeed();
+
+    const place = (x, y, angle) => {
+      wrap.style.transform =
+        `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${angle.toFixed(2)}deg) scaleX(${s.dir > 0 ? -1 : 1})`;
+    };
+
+    const sing = () => {
+      whale.classList.remove('singing');
+      void whale.getBoundingClientRect();   // restart the CSS animation
+      whale.classList.add('singing');
+    };
+
+    if (reduceMotion) {           // no motion: a resting whale
+      place(W * 0.55, H * 0.64 - h / 2, 0);
+      wrap.classList.add('is-ready');
+      return;
+    }
+
+    const A = 16, T = 9;          // vertical drift amplitude (px) and period (s)
+    let last = 0, running = true, raf = 0;
+
+    const frame = now => {
+      const dt = Math.min((now - (last || now)) / 1000, 0.05);
+      last = now;
+      if (s.waitUntil) {
+        if (now >= s.waitUntil) {   // re-enter from the other side, going the other way
+          s.waitUntil = 0;
+          s.dir = -s.dir;
+          s.x = s.dir < 0 ? W + 20 : -w - 20;
+          s.baseY = H * rand(0.18, 0.72) - h / 2;
+          setSpeed();
+        }
+      } else {
+        s.t += dt;
+        s.x += s.dir * s.speed * dt;
+        const phase = 2 * Math.PI * s.t / T;
+        const y = s.baseY + A * Math.sin(phase);
+        const vy = A * (2 * Math.PI / T) * Math.cos(phase);
+        place(s.x, y, 0.45 * s.dir * Math.atan2(vy, s.speed) * 180 / Math.PI);
+
+        const visible = s.x > -w * 0.3 && s.x < W - w * 0.7;
+        if (visible && now >= s.nextSong) { sing(); s.nextSong = now + rand(7000, 13000); }
+        if ((s.dir < 0 && s.x < -w - 40) || (s.dir > 0 && s.x > W + 40)) {
+          s.waitUntil = now + rand(3000, 8000);
+        }
+      }
+      raf = running ? requestAnimationFrame(frame) : 0;
+    };
+
+    s.nextSong = performance.now() + 2500;
+    raf = requestAnimationFrame(frame);
+    requestAnimationFrame(() => wrap.classList.add('is-ready'));
+
+    // Pause while the hero is off-screen
+    new IntersectionObserver(([entry]) => {
+      running = entry.isIntersecting;
+      if (running && !raf) { last = 0; raf = requestAnimationFrame(frame); }
+    }).observe(ocean);
+
+    window.addEventListener('resize', () => {
+      measure();
+      s.baseY = Math.min(Math.max(s.baseY, 0), Math.max(H - h, 0));
+    });
+  })();
 </script>
 
 </body>
